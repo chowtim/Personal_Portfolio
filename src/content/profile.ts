@@ -17,7 +17,7 @@ export const profile = {
   phoneDisplay: "+852 9606 2698",
   phoneHref: "tel:+85296062698",
   location: "Kwai Tsing, Hong Kong",
-  notice: "Notice period 2 months, negotiable",
+  notice: "Notice period 5 weeks",
   linkedIn: {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/wing-tim-chow-496489229",
@@ -40,7 +40,7 @@ export const aboutLead = [
 export const aboutFacts = [
   { label: "Name", value: "Chow Wing Tim, Martin (周永添)" },
   { label: "Based in", value: "Kwai Tsing, N.T." },
-  { label: "Notice", value: "2 months, negotiable" },
+  { label: "Notice", value: "5 weeks" },
 ] as const;
 
 export const registrations = [

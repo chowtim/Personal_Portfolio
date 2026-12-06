@@ -1,19 +1,28 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { navItems, profile } from "@/content/profile";
 import AnimatedButton from "@/components/animated-button";
+
+function subscribeTheme(onStoreChange: () => void) {
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+function themeSnapshot() {
+  return document.documentElement.dataset.theme === "dark";
+}
 
 export function SiteHeader() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [docked, setDocked] = useState(false);
-  const [dark, setDark] = useState(false);
+  const dark = useSyncExternalStore(subscribeTheme, themeSnapshot, () => false);
   const menuId = useId();
 
   useEffect(() => {
-    setDark(document.documentElement.dataset.theme === "dark");
     const end = document.getElementById("photo-end");
     const onScroll = () => {
       if (!end) return;
@@ -37,7 +46,6 @@ export function SiteHeader() {
     const next = document.documentElement.dataset.theme !== "dark";
     document.documentElement.dataset.theme = next ? "dark" : "light";
     localStorage.setItem("theme", next ? "dark" : "light");
-    setDark(next);
   }
 
   const themeLabel = dark ? "Light" : "Dark";
