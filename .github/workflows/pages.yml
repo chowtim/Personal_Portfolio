@@ -15,6 +15,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # LayoutProps and the other route helpers are generated. tsc needs them first.
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -32,7 +46,7 @@ jobs:
           path: out
 
   deploy:
-    needs: build
+    needs: [lint, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

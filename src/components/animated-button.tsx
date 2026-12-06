@@ -3,48 +3,46 @@
 // Vengeance UI Animated Button
 // https://www.vengenceui.com/components/my-animated-button
 
-import React from "react";
-import { motion, MotionProps, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-type AnimatedButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
-  React.AnchorHTMLAttributes<HTMLAnchorElement> &
-  MotionProps & {
-    children?: React.ReactNode;
-    as?: any;
-  };
+type AnimatedButtonProps = {
+  children?: React.ReactNode;
+  className?: string;
+  href?: string;
+  as?: "a" | "button";
+};
 
 /**
  * AnimatedButton
- * - theme-aware: uses Tailwind `dark:` classes so it works in both light and dark mode
- * - accepts all native button props (onClick, className, type, etc.)
+ * Theme-aware press used for the email link. `as="a"` renders an anchor.
  */
-const AnimatedButton: React.FC<AnimatedButtonProps> = ({
+const AnimatedButton = ({
   children = "Browse Components",
   className = "",
+  href,
   as = "button",
-  ...rest
-}) => {
+}: AnimatedButtonProps) => {
   const reduce = useReducedMotion();
-  const Component = (motion as any)[as] || motion.button;
-
-  return (
-    <Component
-      {...rest}
-      whileHover={reduce ? undefined : { scale: 1.01 }}
-      whileTap={reduce ? undefined : { scale: 0.97 }}
-      transition={{
-        type: "spring",
-        stiffness: 500,
-        damping: 30,
-        mass: 0.5,
-      }}
-      // Set a CSS variable `--shine` that we override for dark mode via Tailwind.
-      className={[
-        "group inline-flex items-center justify-center px-6 py-2 rounded-none relative overflow-hidden bg-[var(--accent)] text-[var(--accent-ink)] font-medium",
-        "[--shine:rgba(255,255,255,.72)]",
-        className,
-      ].filter(Boolean).join(" ")}
-    >
+  const motionProps = {
+    whileHover: reduce ? undefined : { scale: 1.01 },
+    whileTap: reduce ? undefined : { scale: 0.97 },
+    transition: {
+      type: "spring" as const,
+      stiffness: 500,
+      damping: 30,
+      mass: 0.5,
+    },
+    // Set a CSS variable `--shine` that we override for dark mode via Tailwind.
+    className: [
+      "group inline-flex items-center justify-center px-6 py-2 rounded-none relative overflow-hidden bg-[var(--accent)] text-[var(--accent-ink)] font-medium",
+      "[--shine:rgba(255,255,255,.72)]",
+      className,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+  const inner = (
+    <>
       {/* Text with shine mask */}
       <motion.span
         className="tracking-wide font-light flex items-center justify-center h-full w-full relative z-10"
@@ -54,8 +52,8 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = ({
           maskImage:
             "linear-gradient(-75deg, white calc(var(--mask-x) + 20%), rgba(255,255,255,0.55) calc(var(--mask-x) + 30%), white calc(var(--mask-x) + 100%))",
         }}
-        initial={{ ["--mask-x" as any]: "100%" } as any}
-        animate={{ ["--mask-x" as any]: reduce ? "100%" : "-100%" } as any}
+        initial={{ "--mask-x": "100%" }}
+        animate={{ "--mask-x": reduce ? "100%" : "-100%" }}
         transition={{
           repeat: reduce ? 0 : Infinity,
           duration: reduce ? 0 : 1.8,
@@ -92,8 +90,18 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = ({
           repeatDelay: reduce ? 0 : 3.4,
         }}
       />
-    </Component>
+    </>
   );
+
+  if (as === "a") {
+    return (
+      <motion.a href={href} {...motionProps}>
+        {inner}
+      </motion.a>
+    );
+  }
+
+  return <motion.button {...motionProps}>{inner}</motion.button>;
 };
 
 export default AnimatedButton;

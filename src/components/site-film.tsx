@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 const CESIUM_BASE = "https://cdn.jsdelivr.net/npm/cesium@1.125.0/Build/Cesium/";
 const TILESET = "https://data.map.gov.hk/api/3d-data/3dtiles/f2/tileset.json";
@@ -92,12 +92,11 @@ function smooth(t: number) {
 
 export function SiteFilm({ onLive }: { onLive: () => void }) {
   const host = useRef<HTMLDivElement>(null);
-  const onLiveRef = useRef(onLive);
+  const onLiveEvent = useEffectEvent(onLive);
   const pausedRef = useRef(false);
   const holdSync = useRef<(() => void) | null>(null);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
-  onLiveRef.current = onLive;
 
   useEffect(() => {
     const element = host.current;
@@ -183,7 +182,7 @@ export function SiteFilm({ onLive }: { onLive: () => void }) {
           frame.classList.add("ready");
           setReady(true);
           viewer?.resize();
-          onLiveRef.current();
+          onLiveEvent();
         };
         revealWatch = window.setInterval(() => {
           if (tileset.statistics.numberOfTilesWithContentReady > 0 || tileset.tilesLoaded) reveal();

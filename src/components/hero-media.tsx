@@ -1,10 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "framer-motion";
 import { heroFilm, heroSlides } from "@/content/profile";
 import Noise from "@/components/noise";
+
+function subscribeMounted() {
+  return () => {};
+}
 
 const SiteFilm = dynamic(() => import("@/components/site-film").then((mod) => mod.SiteFilm), {
   ssr: false,
@@ -17,13 +21,10 @@ const FilmGrainLayer = dynamic(
 
 export function HeroMedia() {
   const reduce = useReducedMotion();
+  const mounted = useSyncExternalStore(subscribeMounted, () => true, () => false);
   const [index, setIndex] = useState(0);
   const [modelLive, setModelLive] = useState(false);
-  const [showModel, setShowModel] = useState(false);
-
-  useEffect(() => {
-    if (reduce === false) setShowModel(true);
-  }, [reduce]);
+  const showModel = mounted && reduce === false;
 
   useEffect(() => {
     if (reduce) return;

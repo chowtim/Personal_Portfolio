@@ -143,7 +143,6 @@ const Noise = ({
     scratches: clamp(scratches, 0, 1)
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
   const blend = BLENDS.includes(blendMode) ? blendMode : 'normal';
 
   useEffect(() => {
@@ -293,6 +292,7 @@ const Noise = ({
   }, []);
 
   useEffect(() => {
+    settingsRef.current = settings;
     wakeRef.current?.();
   });
 
